@@ -154,7 +154,7 @@ def review_yesterday(snapshot, logs, state):
 - "updated_weights": 权重字典（总和为1.0，键为 trend_ma, momentum_rsi_macd, volume, vix_sentiment, macro_rates_dxy, hist_base_rate）
 - "new_lessons": 精简经验列表（最多保留最近5条核心规律）
 """
-    resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    resp = client.models.generate_content(model="gemini-3.0-flash", contents=prompt)
     raw = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
     res = json.loads(raw)
 
@@ -195,7 +195,7 @@ def predict_multi_horizon(snapshot, state):
   "dca_action": "针对每月定投 VOO 的简短操作建议（45字以内，例如：正常按计划定投 / 接近强支撑可适度分批多配 / 短期偏热按原定金额执行即可）"
 }}
 """
-    resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    resp = client.models.generate_content(model="gemini-3.0-flash", contents=prompt)
     raw = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
     return json.loads(raw)
 
