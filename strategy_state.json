@@ -1,0 +1,15 @@
+{
+  "total_predictions": 0,
+  "correct_predictions": 0,
+  "weights": {
+    "trend_ma": 0.25,
+    "momentum_rsi_macd": 0.2,
+    "volume": 0.1,
+    "vix_sentiment": 0.15,
+    "macro_rates_dxy": 0.2,
+    "hist_base_rate": 0.1
+  },
+  "lessons": [
+    "标普500长期呈慢牛趋势，月度与季度基准胜率显著高于日线，定投应重中长期趋势轻单日噪音。"
+  ]
+}
