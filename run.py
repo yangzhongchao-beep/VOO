@@ -25,7 +25,6 @@ def save_json(path, data):
 
 
 def call_gemini_json(prompt):
-    """自动探测当前账号可用的免费 Flash 模型并带重试调用，彻底防止模型改名导致 404"""
     candidate_models = []
     try:
         for m in client.models.list():
@@ -37,7 +36,6 @@ def call_gemini_json(prompt):
     except Exception:
         pass
 
-    # 兜底优先级列表（将最新 3.0 系列与 latest 别名排在前面）
     fallback_order = [
         "gemini-3-flash-preview",
         "gemini-flash-latest",
@@ -62,18 +60,40 @@ def call_gemini_json(prompt):
         except Exception as e:
             last_err = e
             continue
+    raise RuntimeError(f"所有候选模型均调用失败: {last_err}")
 
-    raise RuntimeError(f"所有候选模型均调用失败，最后一次错误: {last_err}")
+
+def fetch_voo_valuation(us10y_yield):
+    """获取 VOO 滚动市盈率(PE-TTM)、股息率及股权风险溢价(ERP)"""
+    val_info = {"pe_ttm": None, "dividend_yield_pct": None, "erp_pct": None, "valuation_note": "常规估值区间"}
+    try:
+        info = yf.Ticker("VOO").info
+        pe = info.get("trailingPE")
+        div_yield = info.get("dividendYield") or info.get("yield")
+        if pe and pe > 0:
+            pe = round(float(pe), 2)
+            earnings_yield = 100.0 / pe
+            erp = round(earnings_yield - us10y_yield, 2)
+            val_info["pe_ttm"] = pe
+            val_info["erp_pct"] = erp
+            if pe >= 28:
+                val_info["valuation_note"] = f"PE {pe}倍处于历史偏高区，股权风险溢价 {erp:+.2f}%"
+            elif pe <= 20:
+                val_info["valuation_note"] = f"PE {pe}倍处于历史低估区，股权风险溢价 {erp:+.2f}%"
+            else:
+                val_info["valuation_note"] = f"PE {pe}倍处于合理偏中高区，股权风险溢价 {erp:+.2f}%"
+        if div_yield:
+            dy = round(float(div_yield) * 100, 2) if div_yield < 0.2 else round(float(div_yield), 2)
+            val_info["dividend_yield_pct"] = dy
+    except Exception:
+        pass
+    return val_info
 
 
 def fetch_market_data():
-    """抓取标普500、VOO、恐慌指数、美债利率、美元指数，并计算支撑/阻力位及多周期历史胜率"""
     tickers = ["^GSPC", "VOO", "^VIX", "^TNX", "^IRX", "DX-Y.NYB"]
     raw = yf.download(tickers, period="10y", interval="1d", progress=False)
-    close_df = raw["Close"]
-    high_df = raw["High"]
-    low_df = raw["Low"]
-    vol_df = raw["Volume"]
+    close_df, high_df, low_df, vol_df = raw["Close"], raw["High"], raw["Low"], raw["Volume"]
 
     df = pd.DataFrame(index=close_df.index)
     df["Close"] = close_df["^GSPC"]
@@ -82,14 +102,12 @@ def fetch_market_data():
     df["Volume"] = vol_df["^GSPC"]
     df = df.dropna(subset=["Close"])
 
-    # 各周期未来收益率（1日、5日=1周、21日=1月、63日=1季）
     df["Ret_1D"] = df["Close"].pct_change()
     df["Next_1D"] = df["Close"].pct_change(1).shift(-1)
     df["Next_1W"] = df["Close"].pct_change(5).shift(-5)
     df["Next_1M"] = df["Close"].pct_change(21).shift(-21)
     df["Next_1Q"] = df["Close"].pct_change(63).shift(-63)
 
-    # 均线与布林带（支撑与阻力核心参考）
     df["MA20"] = df["Close"].rolling(20).mean()
     df["MA60"] = df["Close"].rolling(60).mean()
     df["MA120"] = df["Close"].rolling(120).mean()
@@ -98,7 +116,6 @@ def fetch_market_data():
     df["BB_Upper"] = df["MA20"] + 2 * std20
     df["BB_Lower"] = df["MA20"] - 2 * std20
 
-    # 动量与量比
     delta = df["Close"].diff()
     gain = delta.clip(lower=0).rolling(14).mean()
     loss = (-delta.clip(upper=0)).rolling(14).mean()
@@ -113,7 +130,6 @@ def fetch_market_data():
     rsi_now = latest["RSI14"]
     above_ma20 = latest["Close"] > latest["MA20"]
 
-    # 10年历史同形态多周期上涨概率统计
     hist = df.dropna(subset=["RSI14", "MA20"])
     similar = hist[
         (hist["RSI14"].between(rsi_now - 6, rsi_now + 6))
@@ -124,14 +140,12 @@ def fetch_market_data():
         s = similar[col].dropna()
         return round(float((s > 0).mean() * 100), 1) if len(s) > 15 else default_val
 
-    recent_60d_high = round(float(df["High"].tail(60).max()), 2)
-    recent_60d_low = round(float(df["Low"].tail(60).min()), 2)
-
     voo_s = close_df["VOO"].dropna()
     vix_s = close_df["^VIX"].dropna()
     tnx_s = close_df["^TNX"].dropna()
     irx_s = close_df["^IRX"].dropna()
     dxy_s = close_df["DX-Y.NYB"].dropna()
+    us10y = round(float(tnx_s.iloc[-1]), 3)
 
     return {
         "date": df.index[-1].strftime("%Y-%m-%d"),
@@ -140,6 +154,7 @@ def fetch_market_data():
         "vol_ratio_20d": round(float(latest["Vol_Ratio"]), 2),
         "voo_close": round(float(voo_s.iloc[-1]), 2),
         "voo_change_pct": round(float(voo_s.pct_change().iloc[-1] * 100), 2),
+        "valuation": fetch_voo_valuation(us10y),
         "levels": {
             "ma20": round(float(latest["MA20"]), 2),
             "ma60": round(float(latest["MA60"]), 2),
@@ -147,14 +162,14 @@ def fetch_market_data():
             "ma200": round(float(latest["MA200"]), 2),
             "bb_upper": round(float(latest["BB_Upper"]), 2),
             "bb_lower": round(float(latest["BB_Lower"]), 2),
-            "recent_60d_high": recent_60d_high,
-            "recent_60d_low": recent_60d_low,
+            "recent_60d_high": round(float(df["High"].tail(60).max()), 2),
+            "recent_60d_low": round(float(df["Low"].tail(60).min()), 2),
         },
         "rsi14": round(float(latest["RSI14"]), 2),
         "macd_hist": round(float(latest["MACD_Hist"]), 3),
         "vix_close": round(float(vix_s.iloc[-1]), 2),
         "vix_change_pct": round(float(vix_s.pct_change().iloc[-1] * 100), 2),
-        "us10y_yield": round(float(tnx_s.iloc[-1]), 3),
+        "us10y_yield": us10y,
         "us10y_change_bp": round(float(tnx_s.diff().iloc[-1] * 100), 1),
         "fed_proxy_3m_yield": round(float(irx_s.iloc[-1]), 3),
         "dxy_close": round(float(dxy_s.iloc[-1]), 2),
@@ -170,9 +185,8 @@ def fetch_market_data():
 
 
 def review_yesterday(snapshot, logs, state):
-    """自动检讨上一个交易日的日线预测，并更新指标权重与经验规则"""
     if not logs:
-        return "首次运行，已建立初始多周期分析基准。", state
+        return "首次运行，已建立包含PE估值与股债利差的VOO分析基准。", state
 
     last_pred = logs[-1]
     if last_pred.get("reviewed_for_date") == snapshot["date"]:
@@ -187,12 +201,12 @@ def review_yesterday(snapshot, logs, state):
     prompt = f"""
 你是量化策略复盘专家。对比昨日日线预测与最新实际收盘结果，更新策略权重与教训库。
 【昨日预测】：{json.dumps(last_pred["forecast"]["1d"], ensure_ascii=False)}
-【最新实际结果({snapshot['date']})】：涨跌幅 {snapshot['sp500_change_pct']}%，VIX变化 {snapshot['vix_change_pct']}%，10Y美债变化 {snapshot['us10y_change_bp']}bp，美元变化 {snapshot['dxy_change_pct']}%
+【最新实际结果({snapshot['date']})】：涨跌幅 {snapshot['sp500_change_pct']}%，VIX变化 {snapshot['vix_change_pct']}%，10Y美债变化 {snapshot['us10y_change_bp']}bp，当前估值：{snapshot['valuation']['valuation_note']}
 【当前策略状态】：{json.dumps(state, ensure_ascii=False)}
 
 严格返回纯 JSON（不要包含 Markdown 标记），包含字段：
 - "review_summary": "一句话总结昨日预测对错及核心原因（45字以内）"
-- "updated_weights": 权重字典（总和为1.0，键为 trend_ma, momentum_rsi_macd, volume, vix_sentiment, macro_rates_dxy, hist_base_rate）
+- "updated_weights": 权重字典（总和为1.0，键为 trend_ma, momentum_rsi_macd, valuation_erp, vix_sentiment, macro_rates_dxy, hist_base_rate）
 - "new_lessons": 精简经验列表（最多保留最近5条核心规律）
 """
     res = call_gemini_json(prompt)
@@ -212,33 +226,32 @@ def review_yesterday(snapshot, logs, state):
 
 
 def predict_multi_horizon(snapshot, state):
-    """生成日/周/月/季四周期涨跌概率 + 支撑位与阻力位通俗简析"""
     prompt = f"""
-你是服务于【每月定投 VOO】投资者的量化策略分析师。请结合最新技术面、利率与美元宏观面、10年历史多周期统计及进化后的权重，给出短中长期结合的分析。
-【最新市场与关键点位数据】：{json.dumps(snapshot, ensure_ascii=False)}
+你是服务于【每月定投 VOO】投资者的量化策略分析师。请结合技术面、PE-TTM与股权风险溢价(ERP)估值、美债利率、10年历史统计及进化后的权重，给出短中长期结合的分析。
+注意：PE估值主要影响1M（月度）和1Q（季度）定投节奏与中长期回报预期，1D和1W主要看量价与情绪。
+【最新市场与估值数据】：{json.dumps(snapshot, ensure_ascii=False)}
 【进化后的权重与历史教训】：{json.dumps(state, ensure_ascii=False)}
 
 严格返回纯 JSON（不要包含 Markdown 标记），包含以下结构：
 {{
   "forecast": {{
-    "1d": {{"up_prob": 整数, "reason": "下一交易日核心逻辑（30字以内）"}},
-    "1w": {{"up_prob": 整数, "reason": "下一周波段趋势逻辑（30字以内）"}},
-    "1m": {{"up_prob": 整数, "reason": "下个月定投周期逻辑（30字以内）"}},
-    "1q": {{"up_prob": 整数, "reason": "下个季度宏观与趋势逻辑（30字以内）"}}
+    "1d": {{"up_prob": 整数, "reason": "下一交易日核心逻辑（35字以内）"}},
+    "1w": {{"up_prob": 整数, "reason": "下一周波段趋势逻辑（35字以内）"}},
+    "1m": {{"up_prob": 整数, "reason": "下个月定投周期逻辑（结合均线与估值，35字以内）"}},
+    "1q": {{"up_prob": 整数, "reason": "下个季度宏观利率与PE估值消化逻辑（35字以内）"}}
   }},
   "support_resistance": {{
-    "stance": "用一句话通俗概括当前处于什么位置（如：处于均线多头上方、接近布林带上轨阻力区，或回踩20日线支撑区）",
-    "resistance_desc": "简述上方压力/阻力位大致区间及含义（45字以内，结合MA20/布林上轨/近60日高点，不需要死板精确到小数点）",
-    "support_desc": "简述下方支撑位大致区间及含义（45字以内，结合MA20/MA60/MA200/近60日低点）"
+    "stance": "用一句话通俗概括当前处于什么位置",
+    "resistance_desc": "简述上方压力/阻力位大致区间及含义（45字以内）",
+    "support_desc": "简述下方支撑位大致区间及含义（45字以内）"
   }},
-  "dca_action": "针对每月定投 VOO 的简短操作建议（45字以内，例如：正常按计划定投 / 接近强支撑可适度分批多配 / 短期偏热按原定金额执行即可）"
+  "dca_action": "结合当前PE估值水位与技术位置，给出本月定投VOO的简短建议（45字以内）"
 }}
 """
     return call_gemini_json(prompt)
 
 
 def render_webpage_markdown(snapshot, pred_data, review_summary, state):
-    """生成直接在 GitHub 网页手机端阅读的 Markdown 报告"""
     hk_now = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M HKT")
     acc_str = (
         f"{state['correct_predictions']}/{state['total_predictions']} "
@@ -250,20 +263,27 @@ def render_webpage_markdown(snapshot, pred_data, review_summary, state):
     f = pred_data["forecast"]
     sr = pred_data["support_resistance"]
     lv = snapshot["levels"]
+    hp = snapshot["hist_probs"]
+    val = snapshot["valuation"]
+
+    pe_str = f"`{val['pe_ttm']}x` (股债溢价 `{val['erp_pct']:+.2f}%`)" if val.get("pe_ttm") else "获取中"
 
     md = f"""# 📈 VOO 定投每日多周期晴雨表
-> **数据基准日**：{snapshot['date']}（美股收盘） | **网页更新时间**：{hk_now}
+> **数据基准日**：{snapshot['date']}（美股收盘）  
+> **网页更新时间**：{hk_now}
 
 ---
 
-### 一、 短中长期涨跌概率预测（核心参考）
+### 一、 短中长期涨跌概率预测
 
-| 预测周期 | 看涨概率 | 看跌概率 | 历史同形态胜率 | 核心驱动逻辑 |
-| :--- | :---: | :---: | :---: | :--- |
-| **下一交易日 (1D)** | **{f['1d']['up_prob']}%** | {100 - f['1d']['up_prob']}% | {snapshot['hist_probs']['prob_1d']}% | {f['1d']['reason']} |
-| **下一周 (1W)** | **{f['1w']['up_prob']}%** | {100 - f['1w']['up_prob']}% | {snapshot['hist_probs']['prob_1w']}% | {f['1w']['reason']} |
-| **下个月 (1M)** | **{f['1m']['up_prob']}%** | {100 - f['1m']['up_prob']}% | {snapshot['hist_probs']['prob_1m']}% | {f['1m']['reason']} |
-| **下个季度 (1Q)** | **{f['1q']['up_prob']}%** | {100 - f['1q']['up_prob']}% | {snapshot['hist_probs']['prob_1q']}% | {f['1q']['reason']} |
+- **下一交易日 (1D)**：看涨 **{f['1d']['up_prob']}%** / 看跌 {100 - f['1d']['up_prob']}% *(历史同形态 {hp['prob_1d']}%)*  
+  ↳ 逻辑：{f['1d']['reason']}
+- **下一周 (1W)**：看涨 **{f['1w']['up_prob']}%** / 看跌 {100 - f['1w']['up_prob']}% *(历史同形态 {hp['prob_1w']}%)*  
+  ↳ 逻辑：{f['1w']['reason']}
+- **下个月 (1M)**：看涨 **{f['1m']['up_prob']}%** / 看跌 {100 - f['1m']['up_prob']}% *(历史同形态 {hp['prob_1m']}%)*  
+  ↳ 逻辑：{f['1m']['reason']}
+- **下个季度 (1Q)**：看涨 **{f['1q']['up_prob']}%** / 看跌 {100 - f['1q']['up_prob']}% *(历史同形态 {hp['prob_1q']}%)*  
+  ↳ 逻辑：{f['1q']['reason']}
 
 > 💡 **本月定投参考**：{pred_data['dca_action']}
 
@@ -274,16 +294,16 @@ def render_webpage_markdown(snapshot, pred_data, review_summary, state):
 - **当前位置定性**：{sr['stance']}
 - **🔴 上方阻力位（压力位）**：{sr['resistance_desc']}
 - **🟢 下方支撑位**：{sr['support_desc']}
-- *技术标尺参考*：当前标普500 **`{snapshot['sp500_close']}`** | 20日均线 `{lv['ma20']}` | 60日均线 `{lv['ma60']}` | 200日均线（牛熊线） `{lv['ma200']}` | 近60日区间 `{lv['recent_60d_low']} ~ {lv['recent_60d_high']}`
+- **技术标尺参考**：当前标普500 **`{snapshot['sp500_close']}`** ｜ 20日线 `{lv['ma20']}` ｜ 60日线 `{lv['ma60']}` ｜ 200日年线 `{lv['ma200']}` ｜ 近60日区间 `{lv['recent_60d_low']} ~ {lv['recent_60d_high']}`
 
 ---
 
-### 三、 市场量价与宏观情绪快照
+### 三、 估值水位、量价与宏观快照
 
-- **标普 500 指数**：`{snapshot['sp500_close']}` (**{snapshot['sp500_change_pct']:+.2f}%**) ｜ 20日量比：`{snapshot['vol_ratio_20d']}`
-- **VOO 收盘价**：`${snapshot['voo_close']}` (**{snapshot['voo_change_pct']:+.2f}%**)
-- **动量指标**：RSI(14) = `{snapshot['rsi14']}`（>70偏热，<30超卖） ｜ MACD柱 = `{snapshot['macd_hist']}`
-- **宏观利率与恐慌度**：10年期美债 `{snapshot['us10y_yield']}%` ({snapshot['us10y_change_bp']:+.1f}bp) ｜ 3个月美债（美联储利率预期） `{snapshot['fed_proxy_3m_yield']}%` ｜ 恐慌指数 VIX `{snapshot['vix_close']}` ｜ 美元指数 `{snapshot['dxy_close']}`
+- **标普500 / VOO 估值**：滚动市盈率 PE-TTM {pe_str} ｜ 结论：{val['valuation_note']}
+- **指数与ETF报价**：S&P 500 `{snapshot['sp500_close']}` (**{snapshot['sp500_change_pct']:+.2f}%**) ｜ VOO `${snapshot['voo_close']}` (**{snapshot['voo_change_pct']:+.2f}%**) ｜ 量比 `{snapshot['vol_ratio_20d']}`
+- **动量指标**：RSI(14) = `{snapshot['rsi14']}` ｜ MACD柱 = `{snapshot['macd_hist']}`
+- **利率与恐慌情绪**：10Y美债 `{snapshot['us10y_yield']}%` ({snapshot['us10y_change_bp']:+.1f}bp) ｜ 3M利率 `{snapshot['fed_proxy_3m_yield']}%` ｜ VIX `{snapshot['vix_close']}` ｜ 美元 `{snapshot['dxy_close']}`
 
 ---
 
@@ -305,13 +325,13 @@ def main():
         "correct_predictions": 0,
         "weights": {
             "trend_ma": 0.25,
-            "momentum_rsi_macd": 0.20,
-            "volume": 0.10,
+            "momentum_rsi_macd": 0.15,
+            "valuation_erp": 0.15,
             "vix_sentiment": 0.15,
             "macro_rates_dxy": 0.20,
             "hist_base_rate": 0.10,
         },
-        "lessons": ["标普500长期呈慢牛趋势，月度与季度基准胜率显著高于日线，定投应重中长期趋势轻单日噪音。"],
+        "lessons": ["标普500长期呈慢牛趋势，PE估值偏高时短期波动加大但不改长期复利，定投应重中长期趋势轻单日噪音。"],
     }
 
     logs = load_json(LOG_FILE, [])
