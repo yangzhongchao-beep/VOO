@@ -7,7 +7,7 @@ from google import genai
 
 LOG_FILE = "history_log.json"
 STATE_FILE = "strategy_state.json"
-REPORT_FILE = "README.md"  # GitHub 仓库首页会自动把 README.md 渲染成美观的手机网页
+REPORT_FILE = "README.md"
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
@@ -24,8 +24,50 @@ def save_json(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def call_gemini_json(prompt):
+    """自动探测当前账号可用的免费 Flash 模型并带重试调用，彻底防止模型改名导致 404"""
+    candidate_models = []
+    try:
+        for m in client.models.list():
+            name = getattr(m, "name", "").replace("models/", "")
+            actions = getattr(m, "supported_actions", []) or []
+            if "flash" in name and "lite" not in name and "image" not in name and "audio" not in name:
+                if not actions or "generateContent" in actions:
+                    candidate_models.append(name)
+    except Exception:
+        pass
+
+    # 兜底优先级列表（将最新 3.0 系列与 latest 别名排在前面）
+    fallback_order = [
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
+        "gemini-3.0-flash",
+        "gemini-2.5-flash-preview-09-2025",
+    ]
+    ordered_models = []
+    for m in fallback_order + candidate_models:
+        if m and m not in ordered_models:
+            ordered_models.append(m)
+
+    last_err = None
+    for model_name in ordered_models:
+        try:
+            resp = client.models.generate_content(model=model_name, contents=prompt)
+            raw = resp.text.strip()
+            if raw.startswith("```"):
+                raw = raw.split("\n", 1)[-1]
+            if raw.endswith("```"):
+                raw = raw.rsplit("```", 1)[0]
+            return json.loads(raw.strip())
+        except Exception as e:
+            last_err = e
+            continue
+
+    raise RuntimeError(f"所有候选模型均调用失败，最后一次错误: {last_err}")
+
+
 def fetch_market_data():
-    """抓取标普500、VOO、恐慌指数、美债收益率、美元指数，并计算支撑/阻力位及多周期历史胜率"""
+    """抓取标普500、VOO、恐慌指数、美债利率、美元指数，并计算支撑/阻力位及多周期历史胜率"""
     tickers = ["^GSPC", "VOO", "^VIX", "^TNX", "^IRX", "DX-Y.NYB"]
     raw = yf.download(tickers, period="10y", interval="1d", progress=False)
     close_df = raw["Close"]
@@ -47,7 +89,7 @@ def fetch_market_data():
     df["Next_1M"] = df["Close"].pct_change(21).shift(-21)
     df["Next_1Q"] = df["Close"].pct_change(63).shift(-63)
 
-    # 均线与布林带（用于判断支撑与阻力区间）
+    # 均线与布林带（支撑与阻力核心参考）
     df["MA20"] = df["Close"].rolling(20).mean()
     df["MA60"] = df["Close"].rolling(60).mean()
     df["MA120"] = df["Close"].rolling(120).mean()
@@ -82,7 +124,6 @@ def fetch_market_data():
         s = similar[col].dropna()
         return round(float((s > 0).mean() * 100), 1) if len(s) > 15 else default_val
 
-    # 近60日高低点（阶段性支撑与阻力参考）
     recent_60d_high = round(float(df["High"].tail(60).max()), 2)
     recent_60d_low = round(float(df["Low"].tail(60).min()), 2)
 
@@ -129,7 +170,7 @@ def fetch_market_data():
 
 
 def review_yesterday(snapshot, logs, state):
-    """自动检讨上一个交易日的日线预测，并更新权重与教训规则"""
+    """自动检讨上一个交易日的日线预测，并更新指标权重与经验规则"""
     if not logs:
         return "首次运行，已建立初始多周期分析基准。", state
 
@@ -149,14 +190,12 @@ def review_yesterday(snapshot, logs, state):
 【最新实际结果({snapshot['date']})】：涨跌幅 {snapshot['sp500_change_pct']}%，VIX变化 {snapshot['vix_change_pct']}%，10Y美债变化 {snapshot['us10y_change_bp']}bp，美元变化 {snapshot['dxy_change_pct']}%
 【当前策略状态】：{json.dumps(state, ensure_ascii=False)}
 
-严格返回纯 JSON（不要包含 ```json 标记）：
+严格返回纯 JSON（不要包含 Markdown 标记），包含字段：
 - "review_summary": "一句话总结昨日预测对错及核心原因（45字以内）"
 - "updated_weights": 权重字典（总和为1.0，键为 trend_ma, momentum_rsi_macd, volume, vix_sentiment, macro_rates_dxy, hist_base_rate）
 - "new_lessons": 精简经验列表（最多保留最近5条核心规律）
 """
-    resp = client.models.generate_content(model="gemini-3.0-flash", contents=prompt)
-    raw = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
-    res = json.loads(raw)
+    res = call_gemini_json(prompt)
 
     last_pred["reviewed_for_date"] = snapshot["date"]
     last_pred["actual_change_pct"] = snapshot["sp500_change_pct"]
@@ -179,7 +218,7 @@ def predict_multi_horizon(snapshot, state):
 【最新市场与关键点位数据】：{json.dumps(snapshot, ensure_ascii=False)}
 【进化后的权重与历史教训】：{json.dumps(state, ensure_ascii=False)}
 
-严格返回纯 JSON（不要包含 ```json 标记），包含以下结构：
+严格返回纯 JSON（不要包含 Markdown 标记），包含以下结构：
 {{
   "forecast": {{
     "1d": {{"up_prob": 整数, "reason": "下一交易日核心逻辑（30字以内）"}},
@@ -195,9 +234,7 @@ def predict_multi_horizon(snapshot, state):
   "dca_action": "针对每月定投 VOO 的简短操作建议（45字以内，例如：正常按计划定投 / 接近强支撑可适度分批多配 / 短期偏热按原定金额执行即可）"
 }}
 """
-    resp = client.models.generate_content(model="gemini-3.0-flash", contents=prompt)
-    raw = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
-    return json.loads(raw)
+    return call_gemini_json(prompt)
 
 
 def render_webpage_markdown(snapshot, pred_data, review_summary, state):
