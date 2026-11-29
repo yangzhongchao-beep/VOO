@@ -1,0 +1,29 @@
+name: Daily VOO Report
+
+on:
+  schedule:
+    # 香港时间每周二至周六早上 07:00 自动算好并更新网页
+    - cron: '0 23 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance pandas google-genai
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python run.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history_log.json strategy_state.json README.md
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update daily VOO report"
+          git push
