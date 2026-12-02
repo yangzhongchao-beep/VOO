@@ -55,6 +55,37 @@
       "support_desc": "核心支撑为MA200年线（7356），强支撑为布林下轨至前期低点区间（6882-7004）。"
     },
     "dca_action": "当前PE偏高且ERP为负，但指数已回调至年线支撑区，建议维持正常节奏或逢低小幅加仓。",
-    "predict_based_on_date": "2026-11-30"
+    "predict_based_on_date": "2026-11-30",
+    "reviewed_for_date": "2026-12-01",
+    "actual_change_pct": 0.81,
+    "is_correct": true,
+    "review_summary": "预测正确。VIX骤降12.3%大幅修复情绪，驱动标普大涨0.81%，覆盖了美债收益率上行影响。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 63,
+        "reason": "VIX暴跌逾12%显著改善情绪，压制美债利空，短期延续反弹势头。"
+      },
+      "1w": {
+        "up_prob": 62,
+        "reason": "指数反弹站上MA20，但上方面临MA60/MA120及高美债收益率压制。"
+      },
+      "1m": {
+        "up_prob": 66,
+        "reason": "历史基准胜率较高且企稳MA200，但高估值与高利率限制反弹高度。"
+      },
+      "1q": {
+        "up_prob": 70,
+        "reason": "长期慢牛趋势不变，但负股权溢价与5%美债收益率需时间消化估值。"
+      }
+    },
+    "support_resistance": {
+      "stance": "价格站上MA20但受制于MA60，处于超跌反弹与中期构筑震荡底阶段。",
+      "resistance_desc": "上方关键阻力在7580-7600区间（MA60与MA120密集成交区）及前高7844。",
+      "support_desc": "下方核心支撑在7360-7383区间（MA20/MA200支撑）及布林下轨7004。"
+    },
+    "dca_action": "PE偏高且ERP为负，不宜追高；建议维持基础定投节奏，若回落至MA200可适当扣款。",
+    "predict_based_on_date": "2026-12-01"
   }
 ]
