@@ -1,17 +1,18 @@
 {
-  "total_predictions": 2,
+  "total_predictions": 3,
   "correct_predictions": 2,
   "weights": {
     "trend_ma": 0.2,
     "momentum_rsi_macd": 0.2,
-    "valuation_erp": 0.1,
-    "vix_sentiment": 0.25,
+    "valuation_erp": 0.15,
+    "vix_sentiment": 0.2,
     "macro_rates_dxy": 0.15,
     "hist_base_rate": 0.1
   },
   "lessons": [
     "标普500长期呈慢牛趋势，月度与季度基准胜率显著高于日线，定投应重中长期趋势轻单日噪音。",
-    "VIX出现暴跌（>10%）时情绪修复极强，短线常能压制美债收益率大涨带来的宏观负面影响。",
-    "当ERP偏负且估值偏高时，超跌反弹多由情绪与技术面驱动，需警惕反弹高位再次受制于估值压力。"
+    "单日VIX暴跌引发的情绪修复极易快速反转（如VIX单日暴增>15%），过度依赖极短期情绪指标易导致误判。",
+    "当ERP偏负且估值偏高时，市场缺乏下行安全垫，情绪骤变时极易引发单日大跌，应提高估值权重。",
+    "美债收益率回落若伴随VIX暴涨，说明避险情绪主导市场，宏观利率下行利好会被避险抛盘压制。"
   ]
 }

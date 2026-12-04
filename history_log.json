@@ -86,6 +86,37 @@
       "support_desc": "下方核心支撑在7360-7383区间（MA20/MA200支撑）及布林下轨7004。"
     },
     "dca_action": "PE偏高且ERP为负，不宜追高；建议维持基础定投节奏，若回落至MA200可适当扣款。",
-    "predict_based_on_date": "2026-12-01"
+    "predict_based_on_date": "2026-12-01",
+    "reviewed_for_date": "2026-12-04",
+    "actual_change_pct": -1.47,
+    "is_correct": false,
+    "review_summary": "预测错误。过度依赖前日VIX情绪修复，VIX暴涨17.39%引发大跌，负ERP缺乏估值保护。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 42,
+        "reason": "VIX飙升17%伴随跌破年线，避险情绪发酵，短期仍有下行惯性。"
+      },
+      "1w": {
+        "up_prob": 48,
+        "reason": "均线全线破位且十年美债逼近5%，周度波段面临震荡筑底。"
+      },
+      "1m": {
+        "up_prob": 66,
+        "reason": "高估值与负ERP压制弹性，但回落至年线附近提供月度定投安全垫。"
+      },
+      "1q": {
+        "up_prob": 73,
+        "reason": "季度看估值消化与降息预期，慢牛基本盘未改变，胜率维持较高。"
+      }
+    },
+    "support_resistance": {
+      "stance": "标普跌破年线与短中期均线，受高利率与恐慌情绪双重压制，处于破位寻找支撑阶段。",
+      "resistance_desc": "上方首要阻力为MA200（7367点）及MA20（7358点）重合区，强阻力在MA60（7578点）。",
+      "support_desc": "下方关键支撑看布林下轨（7017点）及前低6882点附近，跌破将触及深度价值区。"
+    },
+    "dca_action": "PE偏高且负ERP，但跌破年线带来回调机会，建议按原计划正常或逢低小幅加量定投。",
+    "predict_based_on_date": "2026-12-04"
   }
 ]
