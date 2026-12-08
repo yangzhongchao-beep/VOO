@@ -117,6 +117,37 @@
       "support_desc": "下方关键支撑看布林下轨（7017点）及前低6882点附近，跌破将触及深度价值区。"
     },
     "dca_action": "PE偏高且负ERP，但跌破年线带来回调机会，建议按原计划正常或逢低小幅加量定投。",
-    "predict_based_on_date": "2026-12-04"
+    "predict_based_on_date": "2026-12-04",
+    "reviewed_for_date": "2026-12-08",
+    "actual_change_pct": 0.48,
+    "is_correct": false,
+    "review_summary": "预测错误。过度外推VIX暴涨的下行惯性，忽视了情绪指标极值后的均值回归与超跌反弹。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 53,
+        "reason": "VIX回落与MACD修复支撑微幅反弹，但缩量限制动能。"
+      },
+      "1w": {
+        "up_prob": 54,
+        "reason": "受到MA20与5%高美债收益率压制，周度维持承压反弹震荡。"
+      },
+      "1m": {
+        "up_prob": 63,
+        "reason": "价格低于MA200提升定投性价比，但负ERP限制月度估值修复。"
+      },
+      "1q": {
+        "up_prob": 71,
+        "reason": "长期慢牛概率较高，高利率下季度以时间换空间消化PE估值。"
+      }
+    },
+    "support_resistance": {
+      "stance": "价格运行于所有主均线下方，处于技术面超跌修复但均线压制明显的筑底阶段",
+      "resistance_desc": "7335-7370点区（MA20与MA200重叠压制位，需放量方能有效突破）",
+      "support_desc": "6882-7000点区（前期60日低点及布林带下轨构成的强支撑带）"
+    },
+    "dca_action": "股价回落至MA200下方显现较优性价比，建议按计划维持正常定投，忌激进重仓。",
+    "predict_based_on_date": "2026-12-08"
   }
 ]
