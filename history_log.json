@@ -148,6 +148,37 @@
       "support_desc": "6882-7000点区（前期60日低点及布林带下轨构成的强支撑带）"
     },
     "dca_action": "股价回落至MA200下方显现较优性价比，建议按计划维持正常定投，忌激进重仓。",
-    "predict_based_on_date": "2026-12-08"
+    "predict_based_on_date": "2026-12-08",
+    "reviewed_for_date": "2026-12-09",
+    "actual_change_pct": 0.01,
+    "is_correct": true,
+    "review_summary": "预测方向正确。VIX显著回落与美债收益率下行支撑指数微涨0.01%，符合微幅反弹预期。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 54,
+        "reason": "VIX与美债收益率回落缓释情绪，短线具备微幅反弹动能。"
+      },
+      "1w": {
+        "up_prob": 51,
+        "reason": "受制于MA20与MA200密集阻力，上行空间与突破量能受限。"
+      },
+      "1m": {
+        "up_prob": 62,
+        "reason": "PE偏高且运行于长期均线下方，但历史慢牛韧性维持偏阳。"
+      },
+      "1q": {
+        "up_prob": 68,
+        "reason": "高美债收益率与负ERP压制估值，季度层面需时间消化压力。"
+      }
+    },
+    "support_resistance": {
+      "stance": "指数处于跌破200日均线后的筑底与情绪修复阶段。",
+      "resistance_desc": "上方阻力位于7320-7370点（MA20及MA200均线交汇压制区）。",
+      "support_desc": "下方支撑位于6880-7000点（布林带下轨与近60日低点区域）。"
+    },
+    "dca_action": "当前ERP为负且PE偏高，建议维持标准定投，逢低试探支撑时可小幅加码。",
+    "predict_based_on_date": "2026-12-09"
   }
 ]
