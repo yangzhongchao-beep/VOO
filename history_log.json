@@ -303,6 +303,37 @@
       "support_desc": "7188点（MA20支撑）及6867-6882点区（布林下轨与前期波段低点双重支撑）。"
     },
     "dca_action": "当前PE偏高且ERP为负，大涨后不宜追高；建议维持每月标准基础定投，留存现金等待回踩。",
-    "predict_based_on_date": "2026-12-17"
+    "predict_based_on_date": "2026-12-17",
+    "reviewed_for_date": "2026-12-18",
+    "actual_change_pct": 1.46,
+    "is_correct": true,
+    "review_summary": "预测正确。VIX大跌14.67%再次引发强烈逼空，完全主导行情并覆盖美债利率微升影响。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 68,
+        "reason": "VIX暴跌超14%引发强烈逼空，配合量能放大支撑短线延续反弹。"
+      },
+      "1w": {
+        "up_prob": 64,
+        "reason": "情绪修复与MACD柱回升提供动能，但5%美债利率压制波段高度。"
+      },
+      "1m": {
+        "up_prob": 62,
+        "reason": "站上MA20后面临MA60压制，PE 22倍与负ERP限制中线空间。"
+      },
+      "1q": {
+        "up_prob": 65,
+        "reason": "美债利率逼近5%叠加PE估值偏高，下季度面临估值消化压力。"
+      }
+    },
+    "support_resistance": {
+      "stance": "当前处于超跌修复突破MA20、但受制于MA200与MA60压制的估值反弹期。",
+      "resistance_desc": "上方首要阻力为MA200（7379）及MA60（7487），强阻力位于前高7844区间。",
+      "support_desc": "下方首要支撑位为MA20（7194），强支撑位于布林下轨与前低6870-6882。"
+    },
+    "dca_action": "PE估值偏高且ERP为负，中线安全垫不足，建议维持标准月度定投节奏，切忌盲目追高。",
+    "predict_based_on_date": "2026-12-18"
   }
 ]
