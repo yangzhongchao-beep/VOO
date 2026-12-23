@@ -1,19 +1,19 @@
 {
-  "total_predictions": 11,
-  "correct_predictions": 6,
+  "total_predictions": 12,
+  "correct_predictions": 7,
   "weights": {
     "trend_ma": 0.2,
     "momentum_rsi_macd": 0.05,
-    "valuation_erp": 0.1,
-    "vix_sentiment": 0.4,
+    "valuation_erp": 0.08,
+    "vix_sentiment": 0.42,
     "macro_rates_dxy": 0.15,
     "hist_base_rate": 0.1
   },
   "lessons": [
-    "VIX恐慌大跌后的逼空惯性可有效压制美债利率回升等短期宏观阻力。",
-    "在情绪强修复期，ERP负值压制暂时失效，但估值偏高区需关注短线反弹动能衰减。",
+    "VIX大幅回落带来的逼空惯性可短期完全钝化美债利率上行及高估值阻力。",
     "当情绪指标与宏观利率发生方向冲突时，1-3日短线策略优先顺应情绪修复。",
+    "在情绪强修复期，ERP负值压制暂时失效，但需防范动能耗尽后的滞涨。",
     "VIX均值回归与情绪修复在日线预测中具备最高优先级与信号有效性。",
-    "高估值与利率上行共振背景下，情绪驱动的连续反弹后应防范二次回踩风险。"
+    "高估值与利率上行共振背景下，情绪驱动的连续反弹后应警惕冲高回落风险。"
   ]
 }

@@ -365,6 +365,37 @@
       "support_desc": "6880-7215区间：涵盖MA20支撑位与布林下轨及前低，提供强阶段性支撑。"
     },
     "dca_action": "估值偏高且美债利率破5%，本月建议维持常规基础定投节奏，不宜激进加仓。",
-    "predict_based_on_date": "2026-12-21"
+    "predict_based_on_date": "2026-12-21",
+    "reviewed_for_date": "2026-12-23",
+    "actual_change_pct": 0.4,
+    "is_correct": true,
+    "review_summary": "预测正确。VIX大跌印证情绪修复占主导，指数惯性收涨克服美债微升阻力。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 66,
+        "reason": "VIX大跌引发情绪修复与逼空惯性，主导超短线延续反弹。"
+      },
+      "1w": {
+        "up_prob": 62,
+        "reason": "情绪推升短线反弹，但面对5%美债利率与MA60阻力谨防回落。"
+      },
+      "1m": {
+        "up_prob": 60,
+        "reason": "PE处于偏高区且ERP为负，高利率压制月度反弹高度，维持震荡。"
+      },
+      "1q": {
+        "up_prob": 72,
+        "reason": "历史胜率占优，但高估值与高利率环境需靠季度震荡消化。"
+      }
+    },
+    "support_resistance": {
+      "stance": "标普处于MA20支撑之上、挑战MA200关口的情绪修复阶段。",
+      "resistance_desc": "上方第一阻力位在MA60(7476)，强阻力在布林上轨(7534)附近。",
+      "support_desc": "下方支撑见MA20(7223)，强支撑在布林下轨(6912)及近期低点。"
+    },
+    "dca_action": "PE偏高且美债利率破5%，整体估值缺乏性价比，建议维持标准定投，不盲目追高。",
+    "predict_based_on_date": "2026-12-23"
   }
 ]
