@@ -396,6 +396,37 @@
       "support_desc": "下方支撑见MA20(7223)，强支撑在布林下轨(6912)及近期低点。"
     },
     "dca_action": "PE偏高且美债利率破5%，整体估值缺乏性价比，建议维持标准定投，不盲目追高。",
-    "predict_based_on_date": "2026-12-23"
+    "predict_based_on_date": "2026-12-23",
+    "reviewed_for_date": "2026-12-24",
+    "actual_change_pct": 0.71,
+    "is_correct": true,
+    "review_summary": "昨日预测正确。VIX持续大跌(-5.48%)成功驱动超短线情绪修复与大盘强劲反弹(+0.71%)。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 60,
+        "reason": "VIX回落与情绪修复延续短线反弹惯性，但假日缩量限制冲高幅度。"
+      },
+      "1w": {
+        "up_prob": 65,
+        "reason": "情绪面逼空动能尚存，短期向上冲击MA60/120密集压力区。"
+      },
+      "1m": {
+        "up_prob": 62,
+        "reason": "站稳MA200恢复震荡，但5%美债利率与中高估值压制月度空间。"
+      },
+      "1q": {
+        "up_prob": 72,
+        "reason": "历史胜率偏多，但高利率与负ERP压制估值，季度需关注业绩消化。"
+      }
+    },
+    "support_resistance": {
+      "stance": "价格突破MA200重回多头防线，目前处于MA200支撑与MA60阻力间的修复震荡期。",
+      "resistance_desc": "7466-7566区（MA60、MA120及布林上轨），上行解套盘与技术抛压较重。",
+      "support_desc": "7241-7391区（MA20与MA200牛熊线），为回撤时的核心多头防御基底。"
+    },
+    "dca_action": "估值偏高且ERP为负，美债利率高企，建议保持常规定投节奏，不宜追高大幅加仓。",
+    "predict_based_on_date": "2026-12-24"
   }
 ]
