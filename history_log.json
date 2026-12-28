@@ -427,6 +427,37 @@
       "support_desc": "7241-7391区（MA20与MA200牛熊线），为回撤时的核心多头防御基底。"
     },
     "dca_action": "估值偏高且ERP为负，美债利率高企，建议保持常规定投节奏，不宜追高大幅加仓。",
-    "predict_based_on_date": "2026-12-24"
+    "predict_based_on_date": "2026-12-24",
+    "reviewed_for_date": "2026-12-28",
+    "actual_change_pct": -0.16,
+    "is_correct": false,
+    "review_summary": "预测错误。VIX突增4.12%致情绪降温，叠加负ERP与假日缩量压制，大盘小幅收跌。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 48,
+        "reason": "VIX异动反弹且极度缩量，美债利率上行压制超短线表现。"
+      },
+      "1w": {
+        "up_prob": 56,
+        "reason": "受制于MA60压制与美债收益率破5%，周度维持震荡整理。"
+      },
+      "1m": {
+        "up_prob": 61,
+        "reason": "高PE与负ERP压制估值上行，月度将在均线密集区反复筑底。"
+      },
+      "1q": {
+        "up_prob": 70,
+        "reason": "5%以上高利率消化需时，结构性多头趋势下依靠业绩消化估值。"
+      }
+    },
+    "support_resistance": {
+      "stance": "大盘夹在年线(MA200)支撑与60日线阻力之间的弱势缩量盘整期。",
+      "resistance_desc": "上方压力为60日线(7462)及前高(7844)，负估值溢价严重限制向上突破动能。",
+      "support_desc": "下方支撑位在年线(7395)及20日线(7247)，提供中期技术面防护底线。"
+    },
+    "dca_action": "当前PE偏高且股债性价比极低，建议保持基础定投节奏，切忌盲目逢高追加。",
+    "predict_based_on_date": "2026-12-28"
   }
 ]
