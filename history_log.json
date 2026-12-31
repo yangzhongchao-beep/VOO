@@ -458,6 +458,37 @@
       "support_desc": "下方支撑位在年线(7395)及20日线(7247)，提供中期技术面防护底线。"
     },
     "dca_action": "当前PE偏高且股债性价比极低，建议保持基础定投节奏，切忌盲目逢高追加。",
-    "predict_based_on_date": "2026-12-28"
+    "predict_based_on_date": "2026-12-28",
+    "reviewed_for_date": "2026-12-30",
+    "actual_change_pct": -0.84,
+    "is_correct": true,
+    "review_summary": "预测正确。VIX骤增8.17%迅速打压市场情绪，负ERP估值压制下大盘下跌0.84%。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 44,
+        "reason": "VIX暴涨超8%叠加低量成交，短线避险情绪剧增，面临继续回调压力。"
+      },
+      "1w": {
+        "up_prob": 50,
+        "reason": "美债收益率破5%压制估值，股价承压于MA200下方，波段维持震荡偏弱。"
+      },
+      "1m": {
+        "up_prob": 60,
+        "reason": "PE处中高位且ERP为负，MA20提供支撑但上方多条均线压制，宜定投蓄势。"
+      },
+      "1q": {
+        "up_prob": 70,
+        "reason": "5%高利率环境中长期压制估值扩张，但长线历史盈利支撑指数震荡上行。"
+      }
+    },
+    "support_resistance": {
+      "stance": "处于MA20支撑之上、MA200及MA60强阻力之下的回踩震荡阶段",
+      "resistance_desc": "上方强阻力在MA200(7402)至MA60(7449)区域，突破需缩量企稳与VIX回落。",
+      "support_desc": "下方首要支撑为MA20(7246)，强支撑见布林下轨与前期低点(6882-6914)区间。"
+    },
+    "dca_action": "PE偏高且ERP为负，建议执行【标准基准定投】，若回踩MA20附近可小幅加仓。",
+    "predict_based_on_date": "2026-12-30"
   }
 ]
