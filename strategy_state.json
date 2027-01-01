@@ -1,19 +1,19 @@
 {
-  "total_predictions": 15,
-  "correct_predictions": 9,
+  "total_predictions": 16,
+  "correct_predictions": 10,
   "weights": {
-    "trend_ma": 0.18,
+    "trend_ma": 0.15,
     "momentum_rsi_macd": 0.05,
     "valuation_erp": 0.15,
-    "vix_sentiment": 0.4,
-    "macro_rates_dxy": 0.12,
+    "vix_sentiment": 0.38,
+    "macro_rates_dxy": 0.17,
     "hist_base_rate": 0.1
   },
   "lessons": [
-    "VIX剧烈飙升（>8%）叠加负ERP估值压制，极易引发超短线深度回调。",
-    "VIX骤增（>4%）会迅速打断反弹惯性，假日缩量下负ERP对上行空间的压制更显显著。",
-    "超短线策略中，情绪面（VIX）权重需结合估值压制动态修正，避免盲目顺势追多。",
-    "美债利率企稳与VIX回落是多头延续的前提，任一指标恶化均需及时防范回调。",
-    "连续情绪驱动反弹后，需警惕VIX下行边际效应递减及情绪快速反转风险。"
+    "美债利率急涨（>10bp）与VIX升高共振，在负ERP背景下极易引发市场深度回调。",
+    "VIX持续上升（>5%）会迅速打断反弹惯性，负ERP下高估值对上行空间形成强压制。",
+    "超短线策略中，情绪面与宏观利率需动态联动作价，避免盲目顺势追多。",
+    "美债利率企稳与VIX回落是多头延续的前提，任一指标恶化均需及时防范回调风险。",
+    "连续情绪驱动反弹后，需警惕VIX边际效用递减及宏观利率引发的情绪快速反转。"
   ]
 }

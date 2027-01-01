@@ -489,6 +489,37 @@
       "support_desc": "下方首要支撑为MA20(7246)，强支撑见布林下轨与前期低点(6882-6914)区间。"
     },
     "dca_action": "PE偏高且ERP为负，建议执行【标准基准定投】，若回踩MA20附近可小幅加仓。",
-    "predict_based_on_date": "2026-12-30"
+    "predict_based_on_date": "2026-12-30",
+    "reviewed_for_date": "2026-12-31",
+    "actual_change_pct": -0.9,
+    "is_correct": true,
+    "review_summary": "昨日看空预测正确，VIX上升(+5.17%)叠加美债利率暴涨(+14.4bp)引发短线深度回调。"
+  },
+  {
+    "forecast": {
+      "1d": {
+        "up_prob": 43,
+        "reason": "美债利率飙升超14bp与VIX大涨共振，超短线承压下行。"
+      },
+      "1w": {
+        "up_prob": 49,
+        "reason": "负ERP背景下利率与情绪面恶化，受制于MA60/MA200密集压力。"
+      },
+      "1m": {
+        "up_prob": 56,
+        "reason": "PE估值偏高且在均线下方震荡，月度定投需防范估值回调风险。"
+      },
+      "1q": {
+        "up_prob": 64,
+        "reason": "5.2%高美债利率压制估值扩张，中长期维持震荡消化PE格局。"
+      }
+    },
+    "support_resistance": {
+      "stance": "标的运行于MA20上方但受制于MA60/MA200均线压制，处于反弹遇阻与美债利率冲高共振的敏感回调期。",
+      "resistance_desc": "上方核心阻力位7400-7440（MA200与MA60重合区）及7563（布林上轨）。",
+      "support_desc": "下方首要支撑位7239（MA20），强支撑位于6882-6915（60日低点与布林下轨）。"
+    },
+    "dca_action": "PE 21.95且ERP为负，叠加美债利率急涨，建议本期维持基础定投，切忌追高。",
+    "predict_based_on_date": "2026-12-31"
   }
 ]
